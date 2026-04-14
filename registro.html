@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="stylesheet" href="actividades.css">
+  <meta charset="UTF-8">
+  <title>Actividades DCC</title>
+</head>
+
+<body>
+<nav class="topnav">
+    <a href="home.html">Home</a>
+    <a href="registro.html">Registro</a>
+    <a href="listado.html">Lista de actividades</a>
+    <a href="metricas.html">Metricas</a>
+</nav>
+
+<div class="margin">
+  <h2>Datos personales</h2>
+  <form id="form-usuario">
+    <div>
+      <label for="nombre-usuario">Nombre</label><br>
+      <input type="text" id="nombre-usuario">
+      <span class="error" id="error-nombre-usuario">Debe ingresar un nombre (mínimo 3 caracteres).</span>
+    </div>
+    <br>
+    <div>
+      <label for="email-usuario">Correo electrónico:</label><br>
+      <input type="email" id="email-usuario">
+      <span class="error" id="error-email">Debe ingresar un correo válido.</span>
+    </div>
+    <br>
+    <div>
+      <label for="telefono-usuario">Número de teléfono:</label><br>
+      <input id="telefono-usuario">
+      <span class="error" id="error-numero">Debe ingresar un número de teléfono válido</span>
+    </div>
+    <br>
+    <div>
+        <label for="red-social">Red social de contacto:</label><br>
+        <select id="red-social-select">
+          <option value="">-- Seleccione --</option>
+          <option value="twitter">Twitter</option>
+          <option value="facebook">Facebook</option>
+          <option value="instagram">Instagram</option>
+          <option value="linkedin">LinkedIn</option>
+        </select>
+        <input type="text" id="red-social" placeholder="Ingrese su usuario en la red social seleccionada">
+        <span class="error" id="error-red-social">Debe ingresar una red social</span>
+    </div>
+    <br>
+    <div>
+      <label for="tipo-usuario-select">Tipo de miembro</label><br>
+        <select id="tipo-usuario-select">
+          <option value="">-- Seleccione --</option>
+          <option value="pregrado">Estudiante de pregrado</option>
+          <option value="postgrado">Estudiante de postgrado</option>
+          <option value="funcionario">Funcionario</option>
+          <option value="academico">Académico</option>
+        </select>
+        <span class="error" id="error-tipo-usuario">Debe seleccionar un tipo de usuario</span>
+    </div>
+  </form>
+
+  <hr>
+  
+    <h2>Registro de actividad</h2>
+    <form id="form-actividad">
+    <div>
+      <label for="nombre-actividad">Nombre de la actividad</label><br>
+      <input type="text" id="nombre-actividad">
+      <span class="error" id="error-nombre">Debe ingresar un nombre (mínimo 3 caracteres).</span>
+    </div>
+    <br>
+    <div>
+      <label for="tipo-actividad">Tipo</label><br>
+      <select id="tipo-actividad">
+        <option value="">-- Seleccione --</option>
+        <option value="deportiva">Deportiva</option>
+        <option value="artistica">Artística</option>
+        <option value="tecnologica">Tecnológica</option>
+        <option value="social">Social</option>
+        <option value="recreativa">Recreativa</option>
+        <option value="otra">Otros</option>
+      </select>
+      <span class="error" id="error-tipo">Debe seleccionar un tipo.</span>
+    </div>
+    <br>
+    <div>
+      <label for="dia-actividad">Horario de la actividad</label><br>
+      <select id="dia-actividad">
+        <option value="">-- Seleccione --</option>
+        <option value="lunes">Lunes</option>
+        <option value="martes">Martes</option>
+        <option value="miércoles">Miércoles</option>
+        <option value="jueves">Jueves</option>
+        <option value="viernes">Viernes</option>
+      </select>
+      <input type="time" id="hora-inicio">
+      <input type="time" id="hora-final">
+      <span class="error" id="error-dia">Ingrese un día y hora válidos</span>
+    </div>
+    <br>
+    <div>
+      <label for="descripcion-actividad">Descripción</label><br>
+      <textarea id="descripcion-actividad" rows="4" cols="50"></textarea>
+      <span class="error" id="error-descripcion">La descripción debe tener al menos 10 caracteres.</span>
+    </div>
+    <br>
+    <div>
+        <label for="imagen-actividad">Imagen representativa</label><br> 
+        <input type="file" id="imagen-actividad" accept="image/*">
+        <span class="error" id="error-imagen">Se debe ingresar una imagen.</span>
+    </div>
+    <br>
+    <div>
+        <label for="link-actividad">Link relacionado</label><br>
+        <input type="url" id="link-actividad" placeholder="https://ejemplo.com">
+        <span class="error" id="error-link">Se debe ingresar un link.</span>
+    </div>
+    <button type="submit">Ingresar actividad</button>
+  </form>
+
+  <hr>
+
+  
+  <script src="validadores.js"></script>
+
+</div>
+</body>
+</html>
