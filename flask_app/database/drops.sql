@@ -1,0 +1,5 @@
+DELETE FROM region;
+
+DROP DATABASE IF EXISTS tarea2;
+
+DELETE FROM miembro;

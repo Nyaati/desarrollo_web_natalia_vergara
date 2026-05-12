@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1> Bienvenidx a actividades DCC! </h1>
+<p style="text-align: center;"> Plataforma dedicada para registrar las actividades que realizan los estudiantes del DCC </p>
+<br>
+<h2> Nuestros últimos miembros </h2>
+<table id="miembros">
+    {% if data %}
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Teléfono</th>
+            </tr>
+        {% for miembro in data %}
+            <tbody class="miembro">
+                <tr>
+                    <td>{{ miembro.nombre }}</td>
+                    <td>{{ miembro.email }}</td>
+                    <td>{{ miembro.telefono }}</td>
+                </tr>
+        {% endfor %}
+        
+    {% else %}
+        <p>No hay miembros registrados.</p>
+    {% endif %}
+</table>
+{% endblock %}

@@ -60,28 +60,31 @@ const validarUsuario = () => {
 }
 
 // -- VALIDADOR ACTIVIDAD --
-const validarform = () => {
-    let nameInput = document.getElementById("nombre-actividad");
-    let nameError = document.getElementById("error-nombre");
-    let typeInput = document.getElementById("tipo-actividad");
-    let typeError = document.getElementById("error-tipo");
-    let dayInput = document.getElementById("dia-actividad");
-    let startTimeInput = document.getElementById("hora-inicio");
-    let endTimeInput = document.getElementById("hora-final");
-    let dayError = document.getElementById("error-dia");
-    let descriptionInput = document.getElementById("descripcion-actividad");
-    let descriptionError = document.getElementById("error-descripcion");
-    let imageInput = document.getElementById("imagen-actividad");
-    let imageError = document.getElementById("error-imagen");
-    let linkInput = document.getElementById("link-actividad");
-    let linkError = document.getElementById("error-link");
+const validarActividad = (num) => {
+    let nameInput = document.getElementById("nombre-actividad-" + num);
+    if (nameInput.value.trim() == '') { return true; } // Si no existe el campo, se asume que no hay actividad que validar
+    let nameError = document.getElementById("error-nombre-" + num);
+    let typeInput = document.getElementById("tipo-actividad-" + num);
+    let typeError = document.getElementById("error-tipo-" + num);
+    let dayInput = document.getElementById("dia-actividad-" + num);
+    let dayError = document.getElementById("error-dia-" + num);
+    let startTimeInput = document.getElementById("hora-inicio-" + num);
+    let startTimeError = document.getElementById("error-hora-" + num);
+    let durationInput = document.getElementById("duracion-actividad-" + num);
+    let durationError = document.getElementById("error-duracion-" + num);
+    let descriptionInput = document.getElementById("descripcion-actividad-" + num);
+    let descriptionError = document.getElementById("error-descripcion-" + num);
+    let imageInput = document.getElementById("imagen-actividad-" + num + "-1");
+    let imageError = document.getElementById("error-imagen-" + num);
 
+    
     let errorName = false;
     let errorType = false;
     let errorDay = false;
+    let errorStartTime = false;
+    let errorDuration = false;
     let errorDescription = false;
     let errorImage = false;
-    let errorLink = false;
 
 
   if (nameInput.value.trim().length < 3) { // Nombre tiene al menos 3 caracteres
@@ -98,11 +101,25 @@ const validarform = () => {
     typeError.classList.remove("visible");
   }
   
-  if (dayInput.value === "" || startTimeInput.value === "" || endTimeInput.value === "" || startTimeInput.value >= endTimeInput.value) { // Validar que se haya seleccionado un día y que las horas sean válidas
+  if (dayInput.value === "") { // Validar que se haya seleccionado un día
     dayError.classList.add("visible");
     errorDay = true;
   } else {
     dayError.classList.remove("visible");
+  }
+
+  if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(startTimeInput.value.trim())) { // Validar formato de hora HH:MM
+    startTimeError.classList.add("visible");
+    errorStartTime = true;
+  } else {
+    startTimeError.classList.remove("visible");
+  }
+
+  if (!/^([01]?\d|2[0-3]):([0-5]\d)$/.test(durationInput.value.trim())) { // Validar formato de duración HH:MM
+    durationError.classList.add("visible");
+    errorDuration = true;
+  } else {
+    durationError.classList.remove("visible");
   }
 
   if (descriptionInput.value.trim().length < 10) { // Descripción tiene al menos 10 caracteres
@@ -119,43 +136,25 @@ const validarform = () => {
     imageError.classList.remove("visible");
   }
 
-  if (linkInput.value.trim() === "") { // Validar que se haya ingresado un link
-    linkError.classList.add("visible");
-    errorLink = true;
-  } else {
-    linkError.classList.remove("visible");
-  }
 
-  let isValid = !errorName && !errorType && !errorDay && !errorDescription && !errorImage && !errorLink;
+  let isValid = !errorName && !errorType && !errorDay && !errorDescription && !errorImage && !errorDuration && !errorStartTime;
 
   return isValid; 
 };
 
 const ingresoExitoso = (event) => {
     event.preventDefault();
-
-    const actividadValida = validarform();
     const usuarioValido = validarUsuario();
+    for (let i = 1; i <= 3; i++) {
+      if (!validarActividad(i)) {
+        alert("Por favor, corrige los errores en el formulario de actividad " + i + " antes de enviar.");
+        return; // Detener el proceso si alguna actividad no es válida
+      }
+    }
 
-    if (actividadValida && usuarioValido) {
-      alert("Actividad ingresada exitosamente!");
-      // Limpiar campos del formulario de actividad
-      document.getElementById("nombre-actividad").value = "";
-      document.getElementById("tipo-actividad").value = "";
-      document.getElementById("dia-actividad").value = "";
-      document.getElementById("hora-inicio").value = "";
-      document.getElementById("hora-final").value = "";
-      document.getElementById("descripcion-actividad").value = "";
-      document.getElementById("imagen-actividad").value = "";
-      document.getElementById("link-actividad").value = "";
-      
-      // Limpiar campos del formulario de usuario
-      document.getElementById("nombre-usuario").value = "";
-      document.getElementById("email-usuario").value = "";
-      document.getElementById("telefono-usuario").value = "";
-      document.getElementById("red-social").value = "";
-      document.getElementById("red-social-select").value = "";
-      document.getElementById("tipo-usuario-select").value = "";
+    if (usuarioValido) {
+      alert("¡Registro exitoso!");
+      event.target.submit(); // Enviar el formulario si todo es válido
     } 
     else {
       alert("Por favor, corrige los errores en el formulario antes de enviar.");
@@ -163,5 +162,7 @@ const ingresoExitoso = (event) => {
   }; 
 
 // Evento de enviar el formulario
-const form = document.getElementById("form-actividad");
-form.addEventListener("submit", ingresoExitoso);
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("form-total");
+    if (form) form.addEventListener("submit", ingresoExitoso);
+    });

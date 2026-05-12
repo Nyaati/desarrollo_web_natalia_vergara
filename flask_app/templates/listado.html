@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<table>
+    <thead>
+            <tr>
+                <th>Miembro</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+                <th>Ver actividades</th>
+            </tr>
+    </thead>
+    <tbody>
+    {% for miembro in data %}
+    <tr>
+        <td>{{ miembro.nombre }}</td>
+        <td>{{ miembro.email }}</td>
+        <td>{{ miembro.telefono }}</td>
+        <td>
+            <button onclick="verActividades({{ miembro['id'] }}, this)">
+                Ver actividades
+            </button>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- Paginación -->
+<div class="pagination">
+  <span>Página {{ page }} de {{ total_pages }}</span>
+  <div>
+    {% if page > 1 %}
+      <a href="lista-actividades?page={{ page - 1 }}">← Anterior</a>
+    {% endif %}
+
+    {% for p in range(1, total_pages + 1) %}
+      <a href="lista-actividades?page={{ p }}" {% if p == page %}class="activo"{% endif %}>{{ p }}</a>
+    {% endfor %}
+
+    {% if page < total_pages %}
+      <a href="lista-actividades?page={{ page + 1 }}">Siguiente →</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Panel de actividades -->
+<div id="panel-actividades" style="display:none; margin-top: 2rem;">
+    <h3 id="panel-titulo"></h3>
+    <table id="tabla-actividades">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Día</th>
+                <th>Hora inicio</th>
+                <th>Duración</th>
+                <th>Tipo</th>
+            </tr>
+        </thead>
+        <tbody id="actividades-body"></tbody>
+    </table>
+    <p id="sin-actividades" style="display:none">Este miembro no tiene actividades registradas.</p>
+</div>
+
+<script>
+let miembroActivo = null;
+
+function verActividades(miembro_id, btn) {
+    // Si se hace click en el mismo miembro, ocultar el panel
+    if (miembroActivo === miembro_id) {
+        document.getElementById('panel-actividades').style.display = 'none';
+        miembroActivo = null;
+        return;
+    }
+
+    miembroActivo = miembro_id;
+    const nombre = btn.closest('tr').querySelector('td').textContent;
+
+    fetch(`/actividades/${miembro_id}`)
+        .then(r => r.json())
+        .then(actividades => {
+            document.getElementById('panel-titulo').textContent = `Actividades de ${nombre}`;
+            const tbody = document.getElementById('actividades-body');
+            const sinActividades = document.getElementById('sin-actividades');
+
+            if (actividades.length === 0) {
+                tbody.innerHTML = '';
+                sinActividades.style.display = 'block';
+            } else {
+                sinActividades.style.display = 'none';
+                tbody.innerHTML = actividades.map(a => `
+                    <tr>
+                        <td>${a.nombre}</td>
+                        <td>${a.descripcion}</td>
+                        <td>${a.dia}</td>
+                        <td>${a.hora_inicio}</td>
+                        <td>${a.duracion}</td>
+                        <td>${a.tipo}</td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('panel-actividades').style.display = 'block';
+        });
+}
+</script>
+{% endblock %}
