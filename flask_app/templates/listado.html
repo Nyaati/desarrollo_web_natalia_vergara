@@ -7,7 +7,7 @@
                 <th>Miembro</th>
                 <th>Correo</th>
                 <th>Teléfono</th>
-                <th>Ver actividades</th>
+                <th>Actividades</th>
             </tr>
     </thead>
     <tbody>
@@ -46,7 +46,7 @@
 
 <!-- Panel de actividades -->
 <div id="panel-actividades" style="display:none; margin-top: 2rem;">
-    <h3 id="panel-titulo"></h3>
+    <h1 id="panel-titulo"></h1>
     <table id="tabla-actividades">
         <thead>
             <tr>
@@ -56,6 +56,7 @@
                 <th>Hora inicio</th>
                 <th>Duración</th>
                 <th>Tipo</th>
+                <th>Comentar</th>
             </tr>
         </thead>
         <tbody id="actividades-body"></tbody>
@@ -63,46 +64,5 @@
     <p id="sin-actividades" style="display:none">Este miembro no tiene actividades registradas.</p>
 </div>
 
-<script>
-let miembroActivo = null;
-
-function verActividades(miembro_id, btn) {
-    // Si se hace click en el mismo miembro, ocultar el panel
-    if (miembroActivo === miembro_id) {
-        document.getElementById('panel-actividades').style.display = 'none';
-        miembroActivo = null;
-        return;
-    }
-
-    miembroActivo = miembro_id;
-    const nombre = btn.closest('tr').querySelector('td').textContent;
-
-    fetch(`/actividades/${miembro_id}`)
-        .then(r => r.json())
-        .then(actividades => {
-            document.getElementById('panel-titulo').textContent = `Actividades de ${nombre}`;
-            const tbody = document.getElementById('actividades-body');
-            const sinActividades = document.getElementById('sin-actividades');
-
-            if (actividades.length === 0) {
-                tbody.innerHTML = '';
-                sinActividades.style.display = 'block';
-            } else {
-                sinActividades.style.display = 'none';
-                tbody.innerHTML = actividades.map(a => `
-                    <tr>
-                        <td>${a.nombre}</td>
-                        <td>${a.descripcion}</td>
-                        <td>${a.dia}</td>
-                        <td>${a.hora_inicio}</td>
-                        <td>${a.duracion}</td>
-                        <td>${a.tipo}</td>
-                    </tr>
-                `).join('');
-            }
-
-            document.getElementById('panel-actividades').style.display = 'block';
-        });
-}
-</script>
+<script src="{{url_for('static', filename='js/listado.js')}}"></script>
 {% endblock %}

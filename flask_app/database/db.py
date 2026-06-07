@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, BigInteger, String, ForeignKey, DateTime, Enum, text
+from sqlalchemy import create_engine, Column, Integer, BigInteger, String, ForeignKey, DateTime, Enum, text, func
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship, joinedload
 import enum
 import datetime
@@ -20,17 +20,17 @@ Base = declarative_base()
 
 class red_social_enum(str, enum.Enum):
     Twitter = 'twitter'
-    facebook = 'facebook'
-    instagram = 'instagram'
-    linkedin = 'linkedin'
+    Facebook = 'facebook'
+    Instagram = 'instagram'
+    LinkedIn = 'linkedin'
 
 class tipo_actividad_enum(str, enum.Enum):
-    Deportiva = 'deportiva'
-    Artística = 'artistica'
-    Tecnológica = 'tecnológica'
-    Social = 'social'
-    Recreativa = 'recreativa'
-    Otros = 'otros'
+    Deportiva = 'Deportiva'
+    Artistica = 'Artística'
+    Tecnologica = 'Tecnológica'
+    Social = 'Social'
+    Recreativa = 'Recreativa'
+    Otros = 'Otros'
 
 class dia_enum(str, enum.Enum):
     Lunes = 'lunes'
@@ -73,10 +73,11 @@ class actividad(Base):
     duracion = Column(String(10), nullable=False)
     tipo = Column(Enum(tipo_actividad_enum), nullable=False)
     nombre = Column(String(45), nullable=False)
-    Descripcion = Column(String(500), nullable=False)
+    descripcion = Column(String(500), nullable=False)
 
     miembro = relationship("miembro", back_populates="actividad")
     foto = relationship("foto", back_populates="actividad")
+    comentario = relationship("comentario", back_populates="actividad")
 
 class foto(Base):
     __tablename__ = 'foto'
@@ -103,6 +104,16 @@ class region(Base):
 
     comuna = relationship("comuna", back_populates="region")
 
+class comentario(Base):
+    __tablename__ = 'comentario'
+    id = Column(Integer, primary_key=True, index=True)
+    nombre = Column(String(80), nullable=False)
+    texto = Column(String(200), nullable=False)
+    fecha = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    actividad_id = Column(Integer, ForeignKey('actividad.id'), nullable=False)
+
+    actividad = relationship("actividad", back_populates="comentario")
+
 # -------- Database functions --------
 
 def register_miembro(nombre, email, telefono, red_social, red_social_texto, tipo_usuario, comuna_id):
@@ -117,7 +128,7 @@ def register_miembro(nombre, email, telefono, red_social, red_social_texto, tipo
 
 def register_actividad(miembro_id, dia, hora_inicio, duracion, tipo, nombre, descripcion):
     session = SessionLocal()
-    nueva_actividad = actividad(miembro_id=miembro_id, dia=dia_enum(dia), hora_inicio=hora_inicio, duracion=duracion, tipo=tipo_actividad_enum(tipo), nombre=nombre, Descripcion=descripcion)
+    nueva_actividad = actividad(miembro_id=miembro_id, dia=dia_enum(dia), hora_inicio=hora_inicio, duracion=duracion, tipo=tipo_actividad_enum(tipo), nombre=nombre, descripcion=descripcion)
     session.add(nueva_actividad)
     session.commit()
     actividad_id = nueva_actividad.id
@@ -155,8 +166,9 @@ def get_actividades_miembro(miembro_id):
     session = SessionLocal()
     rows = session.query(actividad).filter(actividad.miembro_id == miembro_id).all()
     result = [{
+        "id": a.id,
         "nombre": a.nombre,
-        "descripcion": a.Descripcion,
+        "descripcion": a.descripcion,
         "dia": a.dia,
         "hora_inicio": a.hora_inicio,
         "duracion": a.duracion,
@@ -178,3 +190,70 @@ def get_comunas_por_region(region_id):
     result = [{"id": c.id, "nombre": c.nombre} for c in rows]
     session.close()
     return result
+
+# ------------- Funciones para comentarios --------------------
+
+def register_comentario(actividad_id, nombre, texto):
+    session = SessionLocal()
+    nuevo_comentario = comentario(actividad_id=actividad_id, nombre=nombre, texto=texto)
+    session.add(nuevo_comentario)
+    session.commit()
+    session.close()
+
+def get_comentarios_actividad(actividad_id):
+    session = SessionLocal()
+    rows = session.query(comentario).filter(comentario.actividad_id == actividad_id).order_by(comentario.fecha.desc()).all()
+    result = [{
+        "id": c.id,
+        "nombre": c.nombre,
+        "texto": c.texto,
+        "fecha": c.fecha.strftime("%Y-%m-%d %H:%M:%S")
+    } for c in rows]
+    session.close()
+    return result
+
+# ------------- Funciones para metricas --------------------
+
+def get_stats_registros():
+    session = SessionLocal()
+    rows = (
+        session.query(
+            func.date(miembro.fecha_registro).label("fecha"),
+            func.count(miembro.id).label("cantidad")
+        )
+        .group_by(func.date(miembro.fecha_registro))
+        .order_by(func.date(miembro.fecha_registro))
+        .all()
+    )
+    session.close()
+    return [{"date": str(r.fecha), "count": r.cantidad} for r in rows]
+
+def get_stats_tipo_actividades():
+    session = SessionLocal()
+    rows = (
+        session.query(
+            actividad.tipo.label("tipo"),
+            func.count(actividad.id).label("cantidad")
+        )
+        .group_by(actividad.tipo)
+        .order_by(actividad.tipo)
+        .all()
+    )
+    session.close()
+    return [{"tipo": r.tipo, "count": r.cantidad} for r in rows]
+
+def get_stats_comunas():
+    session = SessionLocal()
+    rows = (
+        session.query(
+            comuna.nombre.label("comuna"),
+            func.count(actividad.id).label("cantidad")
+        )
+        .join(miembro, miembro.comuna_id == comuna.id)
+        .join(actividad, actividad.miembro_id == miembro.id)
+        .group_by(comuna.nombre)
+        .order_by(comuna.nombre)
+        .all()
+    )
+    session.close()
+    return [{"comuna": r.comuna, "count": r.cantidad} for r in rows]

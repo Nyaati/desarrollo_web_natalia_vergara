@@ -3,9 +3,22 @@
 
 {% block content %}
 <h1> Métricas </h1>
-<div class="Container">
-    <img src="{{ url_for('static', filename='svg/tipos-actividades.png')}}" width = 500 alt="Usuarios de la página">
-    <img src="{{ url_for('static', filename='svg/usuarios.png')}}" width = 500 alt="Tipos de actividades">
+<div class="metricas-container">
+    <figure class="highcharts-figure">
+        <div id="container1"></div>
+    </figure>
+
+    <figure class="highcharts-figure">
+        <div id="container2"></div>
+    </figure>
+
+    <figure class="highcharts-figure">
+        <div id="container3"></div>
 </div>
 
+{% endblock %}
+
+{% block javascript %}
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="{{url_for('static', filename='js/metricas.js')}}"></script>
 {% endblock %}

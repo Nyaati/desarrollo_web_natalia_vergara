@@ -53,7 +53,10 @@ button {
   font-size: 16px;
   cursor: pointer;
   border-radius: 4px;
-  margin-top: 20px;
+}
+
+button:hover {
+  background-color: #005f5a;
 }
 
 h1 {
@@ -120,4 +123,60 @@ label {
   content: "";
   display: table;
   clear: both;
+}
+
+textarea {
+  resize: none;
+}
+
+.form-comentario {
+  margin-top: 20px;
+  padding: 10px;
+  background-color: #bad3e9;
+  border: 1px solid #129ab6;
+  .title {
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+  .input-name {
+    width: 50%;
+    padding: 4px;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  .input-texto {
+    width: 80%;
+    padding: 8px;
+    font-size: 14px;
+  }
+  button {
+    margin-top: 10px;
+    background-color: #ea5f5b;
+    padding: 8px 16px;
+    font-size: 16px;
+    cursor: pointer;
+    &:hover {
+      background-color: #c0392b;
+    }
+  }
+}
+
+.comentario {
+  margin-bottom: 15px;
+  padding: 10px;
+  background-color: #f0f0f0c9;
+  border-radius: 4px;
+  .nombre {
+    font-weight: bold;
+    font-size: 18px;
+  }
+  .texto {
+    font-size: 14px;
+    color: #333;
+  }
+  .fecha {
+    font-size: 12px;
+    color: #777;
+    float: right;
+  }
 }

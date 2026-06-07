@@ -1,7 +1,9 @@
 from flask import Flask, request, render_template, redirect, url_for, jsonify
+from flask_cors import cross_origin
 from werkzeug.utils import secure_filename
 from database import db
 from utils.validations import validate_all_usuario, validate_actividad
+from markupsafe import escape
 import hashlib
 import filetype
 import os
@@ -98,10 +100,46 @@ def comunas_por_region(region_id):
     comunas = db.get_comunas_por_region(region_id)
     return jsonify(comunas)
 
+@app.route('/comentario/<int:actividad_id>', methods=['POST'])
+def agregar_comentario(actividad_id):
+    data = request.get_json()
+    nombre = str(escape(data.get('nombre','')))
+    texto = str(escape(data.get('texto','')))
+
+    if not nombre or not texto or len(nombre) > 80 or len(nombre) < 3 or len(texto) < 5:
+        return jsonify({"error": "Nombre y texto son requeridos"}), 400
+
+    db.register_comentario(actividad_id, nombre, texto)
+    return jsonify({"mensaje": "Comentario agregado exitosamente"}), 201
+
+@app.route('/comentarios/<int:actividad_id>', methods=['GET'])
+def obtener_comentarios(actividad_id):
+    data = db.get_comentarios_actividad(actividad_id)
+    return jsonify(data)
+
+# ------------- Métricas --------------------
+
 @app.route('/metricas', methods=['GET']) 
 def metricas():
     return render_template('metricas.html')
 
+@app.route("/get-fecha-registros-data", methods=["GET"])
+@cross_origin(origin="127.0.0.1", supports_credentials=True)
+def get_fecha_registros_data():
+    data = db.get_stats_registros()
+    return jsonify(data)
+
+@app.route("/get-tipo-actividades-data", methods=["GET"])
+@cross_origin(origin="127.0.0.1", supports_credentials=True)
+def get_tipo_actividades_data():
+    data = db.get_stats_tipo_actividades()
+    return jsonify(data)
+
+@app.route("/get-comunas-data", methods=["GET"])
+@cross_origin(origin="127.0.0.1", supports_credentials=True)
+def get_comunas_data():
+    data = db.get_stats_comunas()
+    return jsonify(data)
 
 if __name__ == '__main__':
     app.run(debug=True)

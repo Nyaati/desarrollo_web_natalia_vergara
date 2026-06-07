@@ -35,7 +35,7 @@ def validate_actividad(nombre, tipo, dia, hora_inicio, duracion, descripcion):
         print("nombre inválido")
         print(nombre)
         return False
-    if tipo == '' :
+    if tipo not in ['Deportiva', 'Artística', 'Tecnológica', 'Social', 'Recreativa', 'Otros']:
         print("tipo inválido")
         print(tipo)
         return False
