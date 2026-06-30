@@ -1,0 +1,18 @@
+<div th:fragment="actividad-box(act)" class="act-container">
+  <div class="act-info">
+    <h2 th:text="${act['nombre']}"></h2>
+    <p th:text="'Día: ' + ${act['dia']}"></p>
+    <p th:text="'Tipo: ' + ${act['tipo']}"></p>
+    <p th:text="'Descripción: ' + ${act['descripcion']}"></p>
+    <p th:text="'Publicado por: ' + ${act['miembro']}"></p>
+    <p th:text="'Comuna: ' + ${act['region']}"></p>
+    <p th:text="'Nota promedio: ' + ${act['promedio']}"></p>
+
+    <form th:action="@{/nota}" method="post">
+    <input type="hidden" name="actividadId" th:value="${act['id']}" />
+    <input type="number" name="nota" min="1" max="7" required />
+    <button type="submit">Evaluar</button>
+    </form>
+
+  </div>
+</div>
